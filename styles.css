@@ -25,3 +25,24 @@
 .walk-progress>span{display:block;height:100%;width:0;background:#c3aa8b}
 .intro-overlay #skipIntro{z-index:4;position:absolute;right:24px;bottom:26px;padding:13px 20px;color:#fff0df;background:#160f12b8;border:1px solid #c3aa8b;backdrop-filter:blur(10px)}
 @media(max-width:700px){.hero-actions .library-entry{width:min(100%,305px);min-height:70px;font-size:28px;padding:17px 23px}.writing-summary{padding-top:37px}.intro-overlay #skipIntro{right:18px;bottom:22px}}
+
+
+/* Keep the Private Study consistent with the editorial design. */
+.study-login{max-width:470px;margin:12px auto 45px;padding:36px}
+.study-login .page-heading{margin:0 0 12px}
+.study-login .page-heading h1{font-size:clamp(36px,5vw,54px)}
+.study-login #loginStatus{margin:0;min-height:1.3em}
+.study-session{display:flex;justify-content:flex-end;margin:0 0 16px}
+.inbox-panel{grid-column:1/-1;min-width:0}
+.inbox-panel .section-head{align-items:center;flex-wrap:wrap}
+#inboxStatus{font:13px/1.5 var(--sans);color:var(--muted)}
+#inboxMessages{display:grid;gap:12px;min-width:0}
+.inbox-letter{min-width:0;border:1px solid var(--line);background:var(--bg2);padding:20px;display:grid;gap:6px}
+.inbox-letter strong{font-size:19px;font-weight:400;overflow-wrap:anywhere}
+.inbox-letter small{font:12px var(--sans);color:var(--muted)}
+.inbox-letter p{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0 3px}
+.inbox-letter button{justify-self:start}
+/* Preserve the requested seamless library handoff. */
+.intro-overlay{opacity:1;transition:opacity var(--walk-fade-time,900ms) cubic-bezier(.2,.65,.35,1)}
+.intro-overlay.is-exiting{opacity:0}
+@media(prefers-reduced-motion:reduce){.intro-overlay{transition:none}}

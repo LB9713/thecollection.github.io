@@ -7,10 +7,10 @@
   <meta name="description" content="Lakshita Bhatia. A collection of thoughts, questions and perspectives.">
   <title>Lakshita Bhatia. — The Collection</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261226-repair">
   <script src="assets/library-walk.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="app.js" defer></script>
+  <script src="app.js?v=20261226-repair" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -110,14 +110,30 @@
     </section>
 
     <section class="view inner-view narrow" id="view-privacy" hidden>
-      <div class="page-heading"><h1>Privacy<span class="period">.</span></h1><p>Prototype notice</p></div>
-      <div class="about-copy"><p>This visual prototype has no live database, analytics, authentication, public comments or messaging service. Theme preferences and editor drafts are stored locally in your browser. Do not enter private or sensitive material in the prototype.</p><p>The production privacy policy will be updated to describe the services and data actually collected before launch.</p></div>
+      <div class="page-heading"><h1>Privacy<span class="period">.</span></h1><p>About your data</p></div>
+      <div class="about-copy"><p>When you use Write to Me, the message and optional name you provide are stored in Supabase so the author can read and delete your correspondence. No reader account or email address is required. The hosting and database services may process technical logs necessary to operate and secure the website.</p><p>Theme preferences and author draft previews use browser storage. The site does not currently operate visitor analytics or public comments. Please avoid including sensitive or confidential personal information in correspondence.</p></div>
     </section>
 
     <section class="view inner-view" id="view-study" hidden>
-      
-        <div class="page-heading study-head"><p class="overline">Author workspace · Visual prototype</p><h1>The Private Study<span class="period">.</span></h1><p>Preview your private publishing workspace.</p></div>
-        <div class="prototype-alert"><strong>Prototype, not secure authentication.</strong> This dashboard uses local browser storage only. It cannot publish, save private data securely, or connect to GitHub.</div>
+      <div class="study-desktop">
+        <form id="studyLogin" class="letter-form study-login">
+          <div class="page-heading">
+            <span class="wax wax-large" aria-hidden="true"><span>LB.</span></span>
+            <h1>The Private Study<span class="period">.</span></h1>
+          </div>
+          <label for="studyPassword">Password</label>
+          <input id="studyPassword" type="password" autocomplete="current-password" required>
+          <button class="button button-primary" type="submit">Unlock the Study</button>
+          <p id="loginStatus" class="small-note" role="status" aria-live="polite"></p>
+        </form>
+        <div id="studyDashboard" hidden>
+          <div class="page-heading study-head">
+            <p class="overline">Author workspace</p>
+            <h1>The Private Study<span class="period">.</span></h1>
+            <p>Manage your correspondence and writing.</p>
+          </div>
+          <div class="study-session"><button id="studyLogout" class="button button-outline" type="button">Sign out</button></div>
+          <div class="prototype-alert"><strong>Private correspondence is connected.</strong> Article drafts are still stored only in this browser and are not securely backed up. Live article publishing and analytics are not connected yet.</div>
         <div class="study-grid">
           <div class="study-stat"><small>Published articles</small><strong>0</strong></div><div class="study-stat"><small>Local drafts</small><strong id="draftCount">0</strong></div><div class="study-stat"><small>Unique visitors</small><strong>—</strong></div><div class="study-stat"><small>Total views</small><strong>—</strong></div>
         </div>
@@ -133,26 +149,16 @@
           <div class="editor-footer"><span id="draftWords">0 words</span><div><button class="button button-outline" id="saveDraft">Save local draft</button><button class="button button-primary" id="previewDraft">Preview article</button></div></div>
           <p class="small-note">Publishing and secure private draft storage are reserved for the connected version.</p>
         </div>
-        <div class="study-grid study-other">
-          <div class="study-panel"><h3>Analytics</h3><p>No live data connected.</p></div><div class="study-panel"><h3>Reader Perspectives</h3><p>No public comments.</p></div><div class="study-panel">
-    <h3>Private inbox</h3>
-
-    <button id="<div class="study-panel">
-    <h3>Private inbox</h3>
-    <button id="refreshInbox"
-            class="button button-outline"
-            type="button">
-        Refresh messages
-    </button>
-    <div id="inboxMessages"></div>
-</div>"
-            class="button button-outline"
-            type="button">
-        Refresh messages
-    </button>
-
-    <div id="inboxMessages"></div>
-</div><div class="study-panel"><h3>Author biography</h3><p>Approved content will be editable in the connected version.</p></div>
+          <div class="study-grid study-other">
+            <div class="study-panel"><h3>Analytics</h3><p>No live data connected.</p></div>
+            <div class="study-panel"><h3>Reader Perspectives</h3><p>No public comments.</p></div>
+            <div class="study-panel inbox-panel">
+              <div class="section-head"><h3>Private inbox</h3><button id="refreshInbox" class="button button-outline" type="button">Refresh messages</button></div>
+              <div id="inboxStatus" role="status" aria-live="polite"></div>
+              <div id="inboxMessages"></div>
+            </div>
+            <div class="study-panel"><h3>Author biography</h3><p>Approved content will be editable in the connected version.</p></div>
+          </div>
         </div>
       </div>
       <div class="study-mobile"><h1>The Private Study.</h1><p>The writing studio is available on desktop and laptop browsers only.</p><a href="#home" class="button button-outline">Return home</a></div>
