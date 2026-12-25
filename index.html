@@ -9,7 +9,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="assets/library-walk.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -103,9 +104,9 @@
       <form id="contactForm" class="letter-form">
         <label for="senderName">Name <span class="optional">(optional)</span></label><input id="senderName" maxlength="100" placeholder="Anonymous">
         <label for="message">Your message</label><textarea id="message" required maxlength="3000" rows="7" placeholder="Write your message here..."></textarea>
-        <div class="contact-submit"><span id="contactStatus" aria-live="polite">Prototype only — messages are not transmitted.</span><button class="button button-primary" type="submit">Seal &amp; Send <span>↗</span></button></div>
+        <div class="contact-submit"><span id="contactStatus" aria-live="polite">Your message will be sent privately to the author.</span><button class="button button-primary" type="submit">Seal &amp; Send <span>↗</span></button></div>
       </form>
-      <div id="sealAnimation" class="seal-animation" hidden aria-live="polite"><div class="envelope"><div class="wax wax-large"><span>LB.</span></div></div><p>Letter sealed in preview. Nothing was sent.</p></div>
+      <div id="sealAnimation" class="seal-animation" hidden aria-live="polite"><div class="envelope"><div class="wax wax-large"><span>LB.</span></div></div><p>Your letter has been sealed and delivered.</p></div>
     </section>
 
     <section class="view inner-view narrow" id="view-privacy" hidden>

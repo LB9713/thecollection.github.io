@@ -1,4 +1,17 @@
 'use strict';
+const SUPABASE_URL = "https://mlicdwxxvhamuqiglyeq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AZjlRY8kDpgl4e3os58EPw_lf_009gF";
+
+let db = null;
+
+try {
+    db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+} catch (error) {
+    console.error("Supabase connection failed:", error);
+}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const local={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const root=document.documentElement;
@@ -24,6 +37,33 @@ const intro=$('#introOverlay');
 let introActive=false, walkCancel=null, introToken=0;
 const pageAreas=[$('.site-header'),$('#main'),$('.mobile-nav'),$('.site-footer')];
 function finishIntro(){
+  if(!introActive) return;
+
+  introActive = false;
+  introToken++;
+
+  location.hash = 'library';
+  route();
+
+  intro.classList.add('is-exiting');
+
+  setTimeout(() => {
+    walkCancel?.();
+    walkCancel = null;
+
+    intro.hidden = true;
+    intro.classList.remove('is-exiting');
+
+    document.body.style.overflow = '';
+
+    pageAreas.forEach(el => {
+      if(el) el.inert = false;
+    });
+
+    $('#main').focus({ preventScroll: true });
+
+  }, 900);
+
  if(!introActive)return;
  introActive=false;introToken++;walkCancel?.();walkCancel=null;
  intro.hidden=true;document.body.style.overflow='';
