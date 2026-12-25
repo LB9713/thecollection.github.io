@@ -115,7 +115,7 @@
     </section>
 
     <section class="view inner-view" id="view-study" hidden>
-      <div class="study-desktop">
+      
         <div class="page-heading study-head"><p class="overline">Author workspace · Visual prototype</p><h1>The Private Study<span class="period">.</span></h1><p>Preview your private publishing workspace.</p></div>
         <div class="prototype-alert"><strong>Prototype, not secure authentication.</strong> This dashboard uses local browser storage only. It cannot publish, save private data securely, or connect to GitHub.</div>
         <div class="study-grid">
@@ -134,7 +134,17 @@
           <p class="small-note">Publishing and secure private draft storage are reserved for the connected version.</p>
         </div>
         <div class="study-grid study-other">
-          <div class="study-panel"><h3>Analytics</h3><p>No live data connected.</p></div><div class="study-panel"><h3>Reader Perspectives</h3><p>No public comments.</p></div><div class="study-panel"><h3>Private inbox</h3><p>No messages.</p></div><div class="study-panel"><h3>Author biography</h3><p>Approved content will be editable in the connected version.</p></div>
+          <div class="study-panel"><h3>Analytics</h3><p>No live data connected.</p></div><div class="study-panel"><h3>Reader Perspectives</h3><p>No public comments.</p></div><div class="study-panel">
+    <h3>Private inbox</h3>
+
+    <button id="refreshInbox"
+            class="button button-outline"
+            type="button">
+        Refresh messages
+    </button>
+
+    <div id="inboxMessages"></div>
+</div><div class="study-panel"><h3>Author biography</h3><p>Approved content will be editable in the connected version.</p></div>
         </div>
       </div>
       <div class="study-mobile"><h1>The Private Study.</h1><p>The writing studio is available on desktop and laptop browsers only.</p><a href="#home" class="button button-outline">Return home</a></div>

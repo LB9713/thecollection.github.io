@@ -1,4 +1,5 @@
 'use strict';
+
 const SUPABASE_URL = "https://mlicdwxxvhamuqiglyeq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AZjlRY8kDpgl4e3os58EPw_lf_009gF";
 
@@ -7,11 +8,20 @@ let db = null;
 try {
     db = window.supabase.createClient(
         SUPABASE_URL,
-        SUPABASE_KEY
+        SUPABASE_KEY,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: true,
+                detectSessionInUrl: false
+            }
+        }
     );
 } catch (error) {
     console.error("Supabase connection failed:", error);
 }
+
+
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const local={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const root=document.documentElement;
@@ -27,7 +37,7 @@ $$('.search-toggle').forEach(el=>el.addEventListener('click',toggleSearch));
 $('.mobile-menu-toggle').addEventListener('click',()=>{const open=$('.nav').classList.toggle('open');$('.mobile-menu-toggle').setAttribute('aria-expanded',open)});
 const routes=['home','library','essays','categories','about','contact','privacy','study','preview'];
 let current='home',previewData=null,searchTerm='';
-function route(){let value=location.hash.slice(1).split('?')[0]||'home';if(!routes.includes(value))value='home';if(value==='preview'&&!previewData)value='study';current=value;$$('.view').forEach(v=>v.hidden=v.id!=='view-'+value);$$('[data-route]').forEach(e=>e.dataset.route===value?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));$('.nav').classList.remove('open');$('.mobile-menu-toggle').setAttribute('aria-expanded','false');navSearch.hidden=true;$$('.search-toggle').forEach(e=>e.setAttribute('aria-expanded','false'));document.title=value==='home'?'Lakshita Bhatia. — The Collection':({library:'The Collection',essays:'Essays',categories:'Categories',about:'About',contact:'Write to Me',privacy:'Privacy',study:'The Private Study',preview:'Draft preview'}[value]+' — Lakshita Bhatia.');window.scrollTo({top:0,behavior:'instant'});if(value==='home')revealHome();if(value==='study')renderDraftList();if(value==='library'||value==='essays')updateEmpty();if(value==='preview')updateProgress()}
+function route(){let value=location.hash.slice(1).split('?')[0]||'home';if(!routes.includes(value))value='home';if(value==='preview'&&(!previewData||!studyAuthorized))value='study';current=value;$$('.view').forEach(v=>v.hidden=v.id!=='view-'+value);$$('[data-route]').forEach(e=>e.dataset.route===value?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));$('.nav').classList.remove('open');$('.mobile-menu-toggle').setAttribute('aria-expanded','false');navSearch.hidden=true;$$('.search-toggle').forEach(e=>e.setAttribute('aria-expanded','false'));document.title=value==='home'?'Lakshita Bhatia. — The Collection':({library:'The Collection',essays:'Essays',categories:'Categories',about:'About',contact:'Write to Me',privacy:'Privacy',study:'The Private Study',preview:'Draft preview'}[value]+' — Lakshita Bhatia.');window.scrollTo({top:0,behavior:'instant'});if(value==='home')revealHome();if(value==='study')syncStudy();if(value==='library'||value==='essays')updateEmpty();if(value==='preview')updateProgress()}
 window.addEventListener('hashchange',route);
 navSearch.addEventListener('submit',e=>{e.preventDefault();searchTerm=$('#navigationSearch').value.trim();if(current==='essays')updateEmpty();else location.hash='essays';navSearch.hidden=true});
 $$('.article-search').forEach(e=>e.addEventListener('input',()=>{searchTerm=e.value;updateEmpty()}));
@@ -94,7 +104,60 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('hashchange',()=>{if(introActive)finishIntro()});
 const glow=$('#cursorLight');if(matchMedia('(pointer:fine)').matches){window.addEventListener('pointermove',e=>{if(current==='home'||current==='library'){glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';glow.style.opacity='1'}else glow.style.opacity='0'});document.addEventListener('pointerleave',()=>glow.style.opacity='0')}
-$('#contactForm').addEventListener('submit',e=>{e.preventDefault();$('#sealAnimation').hidden=false;$('#contactStatus').textContent='Preview completed. No message was transmitted.';$('#sealAnimation').scrollIntoView({block:'nearest',behavior:'smooth'});});
+$('#contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = $('#senderName').value.trim();
+    const message = $('#message').value.trim();
+    const status = $('#contactStatus');
+    const button = e.currentTarget.querySelector(
+        'button[type="submit"]'
+    );
+
+    $('#sealAnimation').hidden = true;
+
+    if (!message) {
+        status.textContent = 'Please enter a message.';
+        return;
+    }
+
+    if (!db) {
+        status.textContent = 'Messaging service unavailable.';
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = 'Sealing your letter...';
+
+    try {
+        const { error } = await db
+            .from('messages')
+            .insert({
+                sender_name: name || null,
+                message: message
+            });
+
+        if (error) throw error;
+
+        status.textContent = 'Your message has been delivered.';
+        $('#sealAnimation').hidden = false;
+
+        $('#senderName').value = '';
+        $('#message').value = '';
+
+        $('#sealAnimation').scrollIntoView({
+            block: 'nearest',
+            behavior: 'smooth'
+        });
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            'Your message could not be sent. Please try again.';
+    } finally {
+        button.disabled = false;
+    }
+});
 let drafts=[];try{drafts=JSON.parse(local.get('lb-prototype-drafts')||'[]')}catch{}if(!Array.isArray(drafts))drafts=[];
 const editor=$('#editorPanel'),draftBody=$('#draftBody');let activeDraft=null;
 function countWords(text){return text.trim().split(/\s+/).filter(Boolean).length}
