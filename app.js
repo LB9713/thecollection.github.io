@@ -20,7 +20,39 @@ navSearch.addEventListener('submit',e=>{e.preventDefault();searchTerm=$('#naviga
 $$('.article-search').forEach(e=>e.addEventListener('input',()=>{searchTerm=e.value;updateEmpty()}));
 function updateEmpty(){const view=$('#view-'+current);if(!view)return;let field=$('.article-search',view);if(field&&field.value!==searchTerm)field.value=searchTerm;let result=$('.empty-result',view), detail=$('.empty-detail',view);if(result&&searchTerm){result.textContent='No results for “'+searchTerm+'”.';detail.textContent='No articles have been published yet.'}else if(result){result.textContent=current==='library'?'The collection is empty.':'No articles published yet.';detail.textContent=current==='library'?'Published articles will appear here as books.':'Return after the first publication.'}}
 let observer;function revealHome(){if(observer)observer.disconnect();let items=$$('.reveal');if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){items.forEach(e=>e.classList.add('visible'));return}observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.13});items.forEach(e=>observer.observe(e))}
-const intro=$('#introOverlay');let introTimer;let restoreFocus;function finishIntro(){clearTimeout(introTimer);intro.hidden=true;document.body.style.overflow='';restoreFocus?.focus()}$('#enterLibrary').addEventListener('click',()=>{restoreFocus=document.activeElement;intro.hidden=false;document.body.style.overflow='hidden';$('#skipIntro').focus();introTimer=setTimeout(finishIntro,4200)});$('#skipIntro').addEventListener('click',finishIntro);document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!intro.hidden)finishIntro();if(!navSearch.hidden)toggleSearch();if(!$('#toc').hidden){$('#toc').hidden=true;$('#tocToggle').setAttribute('aria-expanded','false')}}});
+const intro=$('#introOverlay');
+let introActive=false, walkCancel=null, introToken=0;
+const pageAreas=[$('.site-header'),$('#main'),$('.mobile-nav'),$('.site-footer')];
+function finishIntro(){
+ if(!introActive)return;
+ introActive=false;introToken++;walkCancel?.();walkCancel=null;
+ intro.hidden=true;document.body.style.overflow='';
+ pageAreas.forEach(el=>{if(el)el.inert=false});
+ if(location.hash==='#library')route();else location.hash='library';
+ requestAnimationFrame(()=>$('#main').focus({preventScroll:true}));
+}
+$('#enterLibrary').addEventListener('click',async()=>{
+ if(introActive)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.LibraryWalk){location.hash='library';return}
+ introActive=true;const token=++introToken;
+ intro.hidden=false;document.body.style.overflow='hidden';
+ pageAreas.forEach(el=>{if(el)el.inert=true});
+ $('#skipIntro').focus();
+ try{
+  const cancel=await window.LibraryWalk.start($('#libraryWalk'),{duration:5000,onProgress(p){$('.walk-progress>span').style.width=(p*100)+'%'},onDone:finishIntro});
+  if(token!==introToken)cancel?.();else if(cancel)walkCancel=cancel;else finishIntro();
+ }catch{finishIntro()}
+});
+$('#skipIntro').addEventListener('click',finishIntro);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(introActive){e.preventDefault();finishIntro();return}
+  if(!navSearch.hidden)toggleSearch();
+  if(!$('#toc').hidden){$('#toc').hidden=true;$('#tocToggle').setAttribute('aria-expanded','false')}
+ }
+ if(introActive&&e.key==='Tab'){e.preventDefault();$('#skipIntro').focus()}
+});
+window.addEventListener('hashchange',()=>{if(introActive)finishIntro()});
 const glow=$('#cursorLight');if(matchMedia('(pointer:fine)').matches){window.addEventListener('pointermove',e=>{if(current==='home'||current==='library'){glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';glow.style.opacity='1'}else glow.style.opacity='0'});document.addEventListener('pointerleave',()=>glow.style.opacity='0')}
 $('#contactForm').addEventListener('submit',e=>{e.preventDefault();$('#sealAnimation').hidden=false;$('#contactStatus').textContent='Preview completed. No message was transmitted.';$('#sealAnimation').scrollIntoView({block:'nearest',behavior:'smooth'});});
 let drafts=[];try{drafts=JSON.parse(local.get('lb-prototype-drafts')||'[]')}catch{}if(!Array.isArray(drafts))drafts=[];
