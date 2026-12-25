@@ -128,7 +128,7 @@
  async function start(canvas,{duration=5000,onProgress=()=>{},onDone=()=>{}}={}){
   // Never block navigation if the texture is unavailable or WebGL is unsupported.
   await Promise.race([shelfReady,new Promise(r=>setTimeout(r,800))]);
-  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
   if(!gl)return null;
   let program,batches,frame=0,cancelled=false,done=false,first=null;
   let contextLost=false;
@@ -149,7 +149,20 @@
     gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     // One continuous moving camera; gentle head sway and vertical walking bob.
     const stride=t*2*Math.PI*1.5;
-    const camZ=0.45+p*10.2,camX=Math.sin(stride*.5)*.055,camY=1.70+Math.sin(stride)*.038;
+   const slowingAt = 0.78;
+const tail = 1 - slowingAt;
+const elapsedTail = Math.max(0, p - slowingAt);
+
+const distance =
+  (p - elapsedTail * elapsedTail / (2 * tail))
+  / (1 - tail / 2);
+
+const settle =
+  1 - Math.min(1, Math.max(0, (p - 0.74) / 0.26));
+
+const camZ = 0.45 + distance * 10.2;
+const camX = Math.sin(stride * 0.5) * 0.055 * settle;
+const camY = 1.70 + Math.sin(stride) * 0.038 * settle;
     const yaw=Math.sin(stride*.5)*.012+Math.sin(p*Math.PI*2)*.015,pitch=Math.sin(stride)*.005-.012;
     gl.uniform3f(u.u_camera,camX,camY,camZ);gl.uniform1f(u.u_yaw,yaw);gl.uniform1f(u.u_pitch,pitch);gl.uniform1f(u.u_aspect,width/height);gl.uniform1f(u.u_time,t);
     for(const b of Object.values(batches)){
@@ -159,7 +172,13 @@
      gl.drawArrays(gl.TRIANGLES,0,b.data.length/8);
     }
     onProgress(p);
-    if(p>=1){if(!done){done=true;stop();onDone()}return}
+    if(p>=1){
+  if(!done){
+    done=true;
+    onDone();
+  }
+  return;
+}
     frame=requestAnimationFrame(draw)
    };
    frame=requestAnimationFrame(draw);return stop
